@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fundamentos Matemáticos — Jogo do Nim</title>
+
+  <!-- KaTeX: CSS e Scripts para renderizar LaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ]
+        });"></script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f7fafc;
+      color: #2d3748;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .container {
+      background: #ffffff;
+      max-width: 820px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 40px 36px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 12px;
+      z-index: 900;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      pointer-events: none;
+    }
+
+    .btn-portal {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #4a5568;
+      background-color: rgba(237, 242, 247, 0.95);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid #cbd5e0;
+      padding: 7px 14px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .btn-portal:hover {
+      background-color: #2b6cb0;
+      color: #ffffff;
+      border-color: #2b6cb0;
+    }
+
+    .header-logos img {
+      max-height: 64px;
+      width: auto;
+    }
+
+    .header-logos img.logo-destaque {
+      max-height: 96px;
+    }
+
+    .instituicao {
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #4a5568;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .instituicao p {
+      margin: 2px 0;
+    }
+
+    .cursos {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #4a5568;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .cursos p {
+      margin: 2px 0;
+    }
+
+    .professor {
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #4a5568;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .professor p {
+      margin: 2px 0;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      margin-top: 0;
+      margin-bottom: 8px;
+      text-align: center;
+      color: #1a202c;
+      line-height: 1.3;
+    }
+
+    .subtitulo {
+      text-align: center;
+      color: #4a5568;
+      font-size: 1.1rem;
+      margin-top: 0;
+      margin-bottom: 28px;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: #2b6cb0;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #2c5282;
+    }
+
+    .btn-teal {
+      background-color: #319795;
+      color: #ffffff;
+    }
+
+    .btn-teal:hover {
+      background-color: #285e61;
+    }
+
+    .btn-secondary {
+      background-color: #edf2f7;
+      color: #2d3748;
+      border: 1px solid #cbd5e0;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e8f0;
+    }
+
+    .intro-box {
+      background-color: #edf2f7;
+      border-left: 4px solid #2b6cb0;
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 32px;
+    }
+
+    .intro-box p {
+      margin: 0 0 10px 0;
+    }
+
+    .intro-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      color: #1a202c;
+      border-bottom: 2px solid #edf2f7;
+      padding-bottom: 8px;
+      margin-top: 32px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+
+    .badge-azul {
+      background-color: #ebf8ff;
+      color: #2b6cb0;
+    }
+
+    .badge-verde {
+      background-color: #e6fffa;
+      color: #285e61;
+    }
+
+    .chapter-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px 22px;
+      background-color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .chapter-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.08rem;
+      color: #2b6cb0;
+    }
+
+    .chapter-card.teal h3 {
+      color: #285e61;
+    }
+
+    .chapter-card p {
+      margin: 0 0 10px 0;
+      font-size: 0.95rem;
+      color: #4a5568;
+    }
+
+    .chapter-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .chapter-card ul,
+    .chapter-card ol {
+      margin: 6px 0 10px 0;
+      padding-left: 20px;
+      color: #4a5568;
+      font-size: 0.95rem;
+    }
+
+    .chapter-card li {
+      margin-bottom: 6px;
+    }
+
+    .formula-destaque {
+      background-color: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .exemplo-box {
+      background-color: #f7fafc;
+      border-left: 4px solid #319795;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-top: 12px;
+    }
+
+    .exemplo-box.azul {
+      border-left-color: #2b6cb0;
+    }
+
+    .exemplo-box p {
+      margin: 0 0 8px 0;
+      font-size: 0.94rem;
+      color: #2d3748;
+    }
+
+    .exemplo-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      background-color: #ffffff;
+    }
+
+    th,
+    td {
+      border: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #edf2f7;
+      color: #1a202c;
+      font-weight: 600;
+    }
+
+    .binary-table th,
+    .binary-table td {
+      text-align: center;
+    }
+
+    .binary-table td:first-child,
+    .binary-table th:first-child {
+      text-align: left;
+    }
+
+    .binary-table tr.total-row {
+      background-color: #e6fffa;
+      font-weight: 700;
+      color: #285e61;
+    }
+
+    .footer {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 0.88rem;
+      color: #718096;
+    }
+
+    .footer img {
+      margin-top: 10px;
+      height: 32px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px 18px;
+      }
+
+      .actions-bar .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="top-nav">
+      <a href="https://alexjordane.github.io/" class="btn-portal">🏠 Portal Principal</a>
+      <a href="index.html" class="btn-portal">← Voltar para os Jogos</a>
+    </div>
+
+    <div class="header-logos">
+      <img src="https://alexjordane.github.io/Limat.jpeg" alt="Limat" class="logo-destaque">
+      <img src="https://alexjordane.github.io/ifes.png" alt="Instituto Federal do Espírito Santo">
+      <img src="https://alexjordane.github.io/Educimat.png" alt="Educimat" class="logo-destaque">
+    </div>
+
+    <div class="instituicao">
+      <p>Instituto Federal do Espírito Santo</p>
+    </div>
+
+    <div class="cursos">
+      <p>Licenciatura em Matemática &bull; Educimat</p>
+    </div>
+
+    <div class="professor">
+      <p>Professor Alex Jordane</p>
+    </div>
+
+    <h1>Fundamentos Matemáticos do Jogo do Nim</h1>
+    <p class="subtitulo">Teoria dos jogos combinatórios, aritmética modular e soma binária (Nim-sum)</p>
+
+    <div class="actions-bar">
+      <a href="index.html" class="btn btn-secondary">
+        ← Página Inicial
+      </a>
+      <a href="https://jogosonline-nim.streamlit.app/" class="btn btn-primary" target="_blank" rel="noopener">
+        🎮 Nim Simples (1 Pilha)
+      </a>
+      <a href="https://jogodonim.streamlit.app/" class="btn btn-teal" target="_blank" rel="noopener">
+        🏆 Nim Clássico (3 Pilhas)
+      </a>
+      <a href="https://github.com/AlexJordane/Nim/" class="btn btn-secondary" target="_blank" rel="noopener">
+        🔗 Repositório no GitHub
+      </a>
+    </div>
+
+    <div class="intro-box">
+      <p>
+        O <strong>Jogo do Nim</strong> é um exemplo clássico de <strong>jogo combinatório imparcial de informação
+          perfeita</strong>: ambos os participantes têm acesso às mesmas informações, dispõem das mesmas regras de
+        movimento, não há fator sorte durante as jogadas e toda partida termina em um número finito de turnos sem
+        possibilidade de empate.
+      </p>
+      <p>
+        Por isso, cada configuração possível do tabuleiro pertence a exatamente uma de duas classes:
+        <strong>posições-$\mathcal{P}$ (perdedoras para quem está na vez)</strong>, das quais toda jogada válida leva o
+        oponente a uma posição vencedora, ou <strong>posições-$\mathcal{N}$ (vencedoras para quem está na vez)</strong>,
+        das quais existe ao menos uma jogada capaz de devolver o jogo ao oponente em uma posição-$\mathcal{P}$.
+      </p>
+    </div>
+
+    <h2>1. Nim Simples — Uma Pilha (O Último Perde)</h2>
+
+    <div class="chapter-card">
+      <span class="badge badge-azul">Versão Misère &bull; Aritmética Modular</span>
+      <h3>Análise Regressiva e Caracterização das Posições</h3>
+      <p>
+        Considere uma única pilha inicialmente com $N$ bolinhas e um limite máximo $M$ de retiradas por turno
+        ($1 \le r \le M$). Na variante implementada em <code>streamlit_app.py</code> (<em>misère</em>), perde quem for
+        obrigado a retirar a última bolinha.
+      </p>
+      <ul>
+        <li>Se restar $n = 1$ bolinha, quem está na vez é forçado a retirá-la e perde. Logo, $n = 1$ é uma
+          <strong>posição-$\mathcal{P}$</strong>.</li>
+        <li>Se $n \in \{2, 3, \dots, M + 1\}$, o jogador da vez pode retirar $r = n - 1$ bolinhas e deixar exatamente
+          $1$ bolinha para o adversário. Logo, todas essas posições são <strong>posições-$\mathcal{N}$</strong>.</li>
+        <li>Se $n = M + 2$, qualquer retirada $r \in \{1, \dots, M\}$ deixa entre $2$ e $M + 1$ bolinhas, permitindo ao
+          oponente reduzir a pilha a $1$. Portanto, $n = M + 2$ é a próxima <strong>posição-$\mathcal{P}$</strong>.</li>
+      </ul>
+      <p>
+        Repetindo esse raciocínio por indução, as posições perdedoras para quem vai jogar são precisamente aquelas que
+        deixam resto $1$ na divisão por $M + 1$:
+      </p>
+      <div class="formula-destaque">
+        $$n \equiv 1 \pmod{M + 1} \qquad \Longleftrightarrow \qquad n = k(M + 1) + 1, \quad k \in \mathbb{Z}_{\ge 0}$$
+      </div>
+    </div>
+
+    <div class="chapter-card">
+      <h3>Estratégia Vencedora e Invariante de Soma</h3>
+      <p>
+        Sempre que a pilha estiver em uma posição vencedora ($n \not\equiv 1 \pmod{M + 1}$), existe uma única jogada
+        ótima que devolve o jogo ao adversário em uma posição perdedora:
+      </p>
+      <div class="formula-destaque">
+        $$r = (n - 1) \bmod (M + 1), \qquad \text{com } 1 \le r \le M$$
+      </div>
+      <p>
+        A partir desse momento, cria-se um <strong>invariante de soma</strong>: sempre que o oponente retirar $j$
+        bolinhas ($1 \le j \le M$), basta responder retirando $(M + 1) - j$ bolinhas. Como cada par de jogadas reduz a
+        pilha em exatamente $M + 1$ unidades, o adversário permanece preso na sequência de posições congruentes a
+        $1 \pmod{M + 1}$ até restar apenas $1$ bolinha na sua vez.
+      </p>
+      <p>
+        <strong>Decisão no sorteio inicial:</strong> se $(N - 1) \equiv 0 \pmod{M + 1}$, a configuração inicial já é uma
+        posição perdedora, logo a estratégia ótima ao vencer o sorteio é <strong>ceder a primeira jogada</strong> ao
+        adversário; caso contrário, convém <strong>começar jogando</strong>.
+      </p>
+
+      <div class="exemplo-box azul">
+        <p><strong>Exemplo (configuração padrão de <code>streamlit_app.py</code>: $N = 27$ e $M = 4$):</strong></p>
+        <p>
+          Aqui $M + 1 = 5$, portanto as posições-$\mathcal{P}$ são $1, 6, 11, 16, 21, 26, \dots$
+          Como $27 \equiv 2 \pmod{5}$, quem começa está em posição vencedora: basta retirar
+          $r = (27 - 1) \bmod 5 = 1$ bolinha (deixando $26$). A cada jogada $j$ do adversário, responde-se retirando
+          $5 - j$ bolinhas, conduzindo a pilha exatamente por $21 \to 16 \to 11 \to 6 \to 1$.
+        </p>
+      </div>
+    </div>
+
+    <h2>2. Nim Clássico — Três Pilhas (O Último Ganha)</h2>
+
+    <div class="chapter-card teal">
+      <span class="badge badge-verde">Versão Normal &bull; Teorema de Bouton e XOR</span>
+      <h3>Representação Binária e Soma de Nim (<em>Nim-sum</em>)</h3>
+      <p>
+        Na variante clássica implementada em <code>nim3.py</code>, o tabuleiro possui três pilhas com quantidades
+        $(p_1, p_2, p_3)$. Em cada turno, escolhe-se <strong>uma única pilha</strong> não vazia e retira-se qualquer
+        quantidade de bolinhas dela ($1 \le r \le p_i$), vencendo quem retirar a última bolinha do tabuleiro.
+      </p>
+      <p>
+        Para analisar essas configurações, escrevemos cada $p_i$ na base binária e aplicamos a operação
+        <strong>OU exclusivo bit a bit (XOR, denotada por $\oplus$)</strong> — equivalente à soma em base $2$ sem
+        transporte ("vai um"), na qual $0 \oplus 0 = 0$, $1 \oplus 1 = 0$ e $0 \oplus 1 = 1 \oplus 0 = 1$. O resultado é
+        chamado de <strong>Soma de Nim (<em>Nim-sum</em>)</strong>:
+      </p>
+      <div class="formula-destaque">
+        $$S = p_1 \oplus p_2 \oplus p_3$$
+      </div>
+    </div>
+
+    <div class="chapter-card teal">
+      <h3>Teorema de Bouton (1901)</h3>
+      <p>
+        Charles Leonard Bouton demonstrou que, no Nim sob a regra normal (o último ganha), uma configuração
+        $(p_1, p_2, p_3)$ é:
+      </p>
+      <ul>
+        <li><strong>Posição-$\mathcal{P}$ (perdedora):</strong> se, e somente se, $S = p_1 \oplus p_2 \oplus p_3 = 0$.</li>
+        <li><strong>Posição-$\mathcal{N}$ (vencedora):</strong> se, e somente se, $S = p_1 \oplus p_2 \oplus p_3 \neq 0$.</li>
+      </ul>
+      <p><strong>Ideia da demonstração:</strong></p>
+      <ol>
+        <li><strong>Posição terminal:</strong> quando todas as pilhas estão vazias, $(0, 0, 0)$ satisfaz
+          $0 \oplus 0 \oplus 0 = 0$ (quem está na vez já não pode jogar e perdeu).</li>
+        <li><strong>De $S = 0$ só se alcança $S' \neq 0$:</strong> ao reduzir uma única pilha $p_i$ para $p'_i < p_i$,
+          ao menos um bit de $p_i$ é alterado. Como a operação XOR é associativa, comutativa e cada número é seu próprio
+          inverso ($x \oplus x = 0$), a nova soma será $S' = S \oplus p_i \oplus p'_i = p_i \oplus p'_i \neq 0$.</li>
+        <li><strong>De $S \neq 0$ sempre existe jogada para $S' = 0$:</strong> observe o bit mais significativo (mais à
+          esquerda) em que $S$ vale $1$. Como a soma XOR nessa coluna é $1$, um número ímpar de pilhas — logo, ao menos
+          uma pilha $p_i$ — também possui bit $1$ nessa mesma posição. Ao definir $p'_i = p_i \oplus S$, esse bit mais
+          significativo passa de $1$ para $0$ (enquanto todos os bits à esquerda dele permanecem inalterados), garantindo
+          estritamente que $p'_i < p_i$. Retirando $r = p_i - p'_i$ bolinhas da pilha $i$, obtém-se:</li>
+      </ol>
+      <div class="formula-destaque">
+        $$S' = S \oplus p_i \oplus p'_i = S \oplus p_i \oplus (p_i \oplus S) = 0$$
+      </div>
+      <p>
+        <strong>Decisão no sorteio inicial:</strong> se $S = p_1 \oplus p_2 \oplus p_3 > 0$, convém <strong>começar
+          jogando</strong> para zerar a soma de Nim logo no primeiro turno; se $S = 0$, a melhor escolha é
+        <strong>passar a vez</strong> ao adversário.
+      </p>
+
+      <div class="exemplo-box">
+        <p><strong>Exemplo (configuração padrão de <code>nim3.py</code>: pilhas $5, 3$ e $1$):</strong></p>
+        <div class="table-wrapper">
+          <table class="binary-table">
+            <thead>
+              <tr>
+                <th>Pilha</th>
+                <th>Decimal</th>
+                <th>$2^2 = 4$</th>
+                <th>$2^1 = 2$</th>
+                <th>$2^0 = 1$</th>
+                <th>Binário</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Pilha 1</td>
+                <td>$5$</td>
+                <td>$1$</td>
+                <td>$0$</td>
+                <td>$1$</td>
+                <td><code>101</code></td>
+              </tr>
+              <tr>
+                <td>Pilha 2</td>
+                <td>$3$</td>
+                <td>$0$</td>
+                <td>$1$</td>
+                <td>$1$</td>
+                <td><code>011</code></td>
+              </tr>
+              <tr>
+                <td>Pilha 3</td>
+                <td>$1$</td>
+                <td>$0$</td>
+                <td>$0$</td>
+                <td>$1$</td>
+                <td><code>001</code></td>
+              </tr>
+              <tr class="total-row">
+                <td>Soma de Nim ($S$)</td>
+                <td>$7$</td>
+                <td>$1$</td>
+                <td>$1$</td>
+                <td>$1$</td>
+                <td><code>111</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Como $S = 5 \oplus 3 \oplus 1 = 7 = (111)_2 \neq 0$, a posição é vencedora. O bit mais significativo de $S$
+          está na coluna do $4$ ($2^2$), presente na <strong>Pilha 1</strong> ($p_1 = 5$). O novo tamanho desejado para
+          essa pilha é $p'_1 = 5 \oplus 7 = (101)_2 \oplus (111)_2 = (010)_2 = 2$.
+        </p>
+        <p>
+          Portanto, a jogada ótima consiste em retirar $5 - 2 = 3$ bolinhas da Pilha 1, deixando o tabuleiro em
+          $(2, 3, 1)$, cuja soma de Nim é $2 \oplus 3 \oplus 1 = (010)_2 \oplus (011)_2 \oplus (001)_2 = 0$.
+        </p>
+      </div>
+    </div>
+
+    <h2>3. Quadro Comparativo das Variantes</h2>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Aspecto</th>
+            <th>Nim Simples (<code>streamlit_app.py</code>)</th>
+            <th>Nim Clássico (<code>nim3.py</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Estrutura do tabuleiro</strong></td>
+            <td>$1$ pilha com $N$ bolinhas</td>
+            <td>$3$ pilhas com $(p_1, p_2, p_3)$ bolinhas</td>
+          </tr>
+          <tr>
+            <td><strong>Regra de retirada</strong></td>
+            <td>De $1$ até o limite máximo $M$ por turno</td>
+            <td>Qualquer quantidade ($1 \le r \le p_i$) de uma única pilha</td>
+          </tr>
+          <tr>
+            <td><strong>Condição final</strong></td>
+            <td><em>Misère</em>: quem retira a última bolinha <strong>perde</strong></td>
+            <td>Normal: quem retira a última bolinha <strong>vence</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Ferramenta matemática</strong></td>
+            <td>Aritmética Modular e invariante de soma $M + 1$</td>
+            <td>Representação binária, operação XOR ($\oplus$) e Teorema de Bouton</td>
+          </tr>
+          <tr>
+            <td><strong>Posição perdedora ($\mathcal{P}$)</strong></td>
+            <td>$n \equiv 1 \pmod{M + 1}$</td>
+            <td>$p_1 \oplus p_2 \oplus p_3 = 0$</td>
+          </tr>
+          <tr>
+            <td><strong>Jogada ótima (se $\mathcal{N}$)</strong></td>
+            <td>Retirar $r = (n - 1) \bmod (M + 1)$ bolinhas</td>
+            <td>Escolher $p_i$ com $p_i \oplus S < p_i$ e retirar $p_i - (p_i \oplus S)$</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="footer">
+      <p>
+        <strong>Autoria:</strong> Professor Alex Jordane, em colaboração com Inteligência Artificial (Gemini).<br>
+        Esta obra está licenciada sob uma Licença <strong>Creative Commons Atribuição-NãoComercial-SemDerivações 4.0
+          Internacional (CC BY-NC-ND 4.0)</strong>.
+      </p>
+      <p> O compartilhamento e a reprodução deste material são permitidos para fins didáticos, desde que citadas a fonte
+        e a autoria.</p>
+      <img src="https://alexjordane.github.io/CC.png" alt="Licença Creative Commons CC BY-NC-ND 4.0">
+    </footer>
+  </div>
+
+</body>
+
+</html>
