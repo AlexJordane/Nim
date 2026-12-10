@@ -1,11 +1,13 @@
 # Jogo do Nim
 
-Conjunto de aplicações educacionais interativas em **Python** e **Streamlit** para o estudo do **Jogo do Nim**, **Teoria dos Jogos Combinatórios**, **Aritmética Modular** e **Operações Binárias (XOR / Nim-sum)**.
+Conjunto de aplicações educacionais interativas em **Python/Streamlit** e **HTML** para o estudo do **Jogo do Nim**, **Teoria dos Jogos Combinatórios**, **Aritmética Modular** e **Operações Binárias (XOR / Nim-sum)**.
 
 O projeto reúne duas variantes complementares do jogo — uma versão introdutória com **apenas uma pilha** e uma versão clássica mais complexa com **três pilhas** — permitindo investigar na prática estratégias vencedoras, posições seguras (perdedoras para o oponente) e a tomada de decisão ótima em jogos de informação perfeita.
 
 ## Links de Acesso
 
+- **Página do Projeto (GitHub Pages):** https://alexjordane.github.io/Nim/
+  - **Fundamentos Matemáticos:** https://alexjordane.github.io/Nim/fundamentos.html
 - **Aplicações Online (Streamlit):**
   - **Jogo do Nim Simples — Uma Pilha (O Último Perde):** https://jogosonline-nim.streamlit.app/
   - **Jogo do Nim Clássico — Três Pilhas (O Último Ganha):** https://jogodonim.streamlit.app/
@@ -42,7 +44,13 @@ $$S = p_1 \oplus p_2 \oplus p_3$$
 
 ## Arquivos e Ferramentas do Repositório
 
-### 1. Jogo do Nim Simples — Uma Pilha (`streamlit_app.py`)
+### 1. Página Inicial (`index.html`)
+Portal de entrada publicado no GitHub Pages que apresenta as regras das duas variantes do Jogo do Nim e direciona para as aplicações online no Streamlit, sem antecipar as estratégias vencedoras (incluindo um aviso prévio antes do link para a página de fundamentos matemáticos).
+
+### 2. Fundamentos Matemáticos (`fundamentos.html`)
+Página didática complementar com renderização LaTeX (KaTeX) contendo a análise matemática completa de ambas as variantes: posições-$\mathcal{P}$ e posições-$\mathcal{N}$, aritmética modular e invariante de soma, representação binária, Teorema de Bouton, exemplos resolvidos e quadro comparativo.
+
+### 3. Jogo do Nim Simples — Uma Pilha (`streamlit_app.py`)
 Aplicação web interativa em Streamlit voltada para a introdução à estratégia vencedora via aritmética modular (**O Último Perde**):
 - Permite configurar o número inicial de bolinhas da pilha (de $2$ a $100$, padrão $27$) e o limite máximo de retirada por jogada (de $1$ a $10$, padrão $4$).
 - Oferece os modos **Um Jogador vs Bot** e **Dois Jogadores**.
@@ -53,7 +61,7 @@ Aplicação web interativa em Streamlit voltada para a introdução à estratég
 streamlit run streamlit_app.py
 ```
 
-### 2. Jogo do Nim Clássico — Três Pilhas (`nim3.py`)
+### 4. Jogo do Nim Clássico — Três Pilhas (`nim3.py`)
 Aplicação web interativa em Streamlit que implementa a versão tradicional com múltiplas pilhas (**O Último Ganha**), explorando a soma binária (*Nim-sum*):
 - Permite configurar individualmente a quantidade inicial de bolinhas em cada uma das **3 pilhas** (de $0$ a $20$ por pilha, padrão `5`, `3` e `1`).
 - Em cada turno, o jogador escolhe uma pilha disponível e retira quantas bolinhas quiser dela, com visualização gráfica das três pilhas em colunas.
@@ -66,7 +74,7 @@ streamlit run nim3.py
 ```
 
 ### Pré-requisito para execução local
-Para rodar qualquer uma das aplicações localmente, é necessário ter Python e Streamlit instalados:
+Para rodar qualquer uma das aplicações Streamlit localmente, é necessário ter Python e Streamlit instalados:
 ```bash
 pip install streamlit
 ```
