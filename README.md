@@ -6,6 +6,9 @@ O projeto reúne duas variantes complementares do jogo — uma versão introdut�
 
 ## Links de Acesso
 
+- **Aplicações Online (Streamlit):**
+  - **Jogo do Nim Simples — Uma Pilha (O Último Perde):** https://jogosonline-nim.streamlit.app/
+  - **Jogo do Nim Clássico — Três Pilhas (O Último Ganha):** https://jogodonim.streamlit.app/
 - **Repositório no GitHub:** https://github.com/AlexJordane/Nim/
 
 ---
